@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover, user-scalable=no">
+    <meta name="description" content="ChatBot con IA - Asistente inteligente con generación de imágenes">
+    <meta name="theme-color" content="#0d0d0d">
+    <meta name="apple-mobile-web-app-capable" content="yes">
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+    <meta name="apple-mobile-web-app-title" content="ChatBot IA">
+    <meta name="mobile-web-app-capable" content="yes">
+    
+    <!-- iOS Meta Tags -->
+    <link rel="apple-touch-icon" href="img/DomainAii.jpg">
+    
+    <!-- Android Meta Tags -->
+    <link rel="manifest" href="manifest.json">
+    <link rel="icon" type="image/jpeg" href="img/DomainAii.jpg">
+    
+    <title>ChatBot - Asistente IA</title>
+    <link rel="stylesheet" href="style.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://accounts.google.com/gapi/client:platform.js" async defer></script>
+</head>
+<body>
+    <div class="chat-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="sidebar-header">
+                <button id="new-chat-btn" class="new-chat-btn">
+                    <i class="fas fa-plus"></i> <span class="btn-text">Nuevo Chat</span>
+                </button>
+            </div>
+
+            <!-- Búsqueda -->
+            <div class="search-box">
+                <input type="text" id="search-input" placeholder="🔍 Buscar...">
+            </div>
+
+            <!-- Menu de opciones -->
+            <div class="sidebar-menu">
+                <button class="menu-item" id="menu-images">
+                    <i class="fas fa-image"></i>
+                    <span class="menu-text">Imágenes</span>
+                </button>
+                <button class="menu-item" id="menu-codex">
+                    <i class="fas fa-code"></i>
+                    <span class="menu-text">Codex</span>
+                </button>
+                <button class="menu-item" id="menu-projects">
+                    <i class="fas fa-folder"></i>
+                    <span class="menu-text">Proyectos</span>
+                </button>
+            </div>
+
+            <!-- Historial -->
+            <div class="history-section">
+                <h3>Historial</h3>
+                <ul id="history-list" class="history-list"></ul>
+            </div>
+
+            <!-- Footer del sidebar -->
+            <div class="sidebar-footer">
+                <button class="footer-btn" id="settings-btn">
+                    <i class="fas fa-cog"></i>
+                    <span class="btn-text">Configuración</span>
+                </button>
+                <button class="footer-btn" id="profile-btn">
+                    <i class="fas fa-user"></i>
+                    <span id="profile-text" class="btn-text">Inicia sesión</span>
+                </button>
+            </div>
+        </div>
+
+        <!-- Chat principal -->
+        <div class="chat-main">
+            <div class="chat-header">
+                <h1 id="greeting">Hola, ¿en qué puedo ayudarte?</h1>
+            </div>
+            <div id="chat-box" class="chat-box"></div>
+            <div class="chat-input-area">
+                <div class="input-wrapper">
+                    <input type="text" id="chat-input" placeholder="Escribe algo...">
+                    <input type="file" id="upload-image" accept="image/*" style="display: none;">
+                    <button id="upload-btn" class="upload-btn" title="Subir imagen">
+                        <i class="fas fa-paperclip"></i>
+                    </button>
+                    <button id="image-btn" class="image-btn" title="Generar imagen">
+                        <i class="fas fa-image"></i>
+                    </button>
+                    <button id="send-btn" class="send-btn" title="Enviar">
+                        <i class="fas fa-paper-plane"></i>
+                    </button>
+                </div>
+                <div class="input-hint">AI Chatbot puede cometer errores. Verifica las respuestas importantes.</div>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Login con Google -->
+    <div id="login-modal" class="modal">
+        <div class="modal-content">
+            <span class="close">&times;</span>
+            <h2>Inicia Sesión</h2>
+            <button id="google-login-btn" class="google-btn">
+                <i class="fab fa-google"></i> Iniciar sesión
+            </button>
+            <p class="modal-text">Guarda tus preferencias en la nube.</p>
+        </div>
+    </div>
+
+    <!-- Modal de Configuración -->
+    <div id="settings-modal" class="modal">
+        <div class="modal-content settings-modal">
+            <span class="close">&times;</span>
+            <h2>Configuración</h2>
+            
+            <div class="settings-section">
+                <h3>Tema del Chat</h3>
+                <div class="color-picker">
+                    <label>Color de fondo:</label>
+                    <input type="color" id="bg-color-picker" value="#0d0d0d" title="Selecciona color">
+                </div>
+                <button id="reset-colors-btn" class="settings-btn">
+                    <i class="fas fa-redo"></i> Restaurar
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <h3>Imagen de Fondo</h3>
+                <input type="file" id="settings-bg-image" accept="image/*" style="display: none;">
+                <button id="upload-bg-btn" class="settings-btn">
+                    <i class="fas fa-upload"></i> Cargar imagen
+                </button>
+                <button id="remove-bg-btn" class="settings-btn danger">
+                    <i class="fas fa-trash"></i> Eliminar
+                </button>
+            </div>
+
+            <div class="settings-section">
+                <h3>URLs de Fondos</h3>
+                <label>Pega una URL:</label>
+                <div class="url-input-wrapper">
+                    <input type="text" id="bg-url-input" placeholder="https://ejemplo.com/imagen.jpg">
+                    <button id="apply-bg-url-btn" class="settings-btn">Aplicar</button>
+                </div>
+                <p style="font-size: 12px; color: #7a7a7a; margin-top: 15px; margin-bottom: 10px;">Fondos rápidos:</p>
+                <div class="url-examples">
+                    <button class="quick-bg-btn" data-url="https://images.unsplash.com/photo-1557672172-298e090d0f80?w=1920&q=80">
+                        <i class="fas fa-image"></i> Azul
+                    </button>
+                    <button class="quick-bg-btn" data-url="https://images.unsplash.com/photo-1506905925346-21bda4d32df4?w=1920&q=80">
+                        <i class="fas fa-image"></i> Montaña
+                    </button>
+                    <button class="quick-bg-btn" data-url="https://images.unsplash.com/photo-1464207687429-7505649dae38?w=1920&q=80">
+                        <i class="fas fa-image"></i> Galaxia
+                    </button>
+                    <button class="quick-bg-btn" data-url="https://images.unsplash.com/photo-1502920917128-1aa500764cbd?w=1920&q=80">
+                        <i class="fas fa-image"></i> Océano
+                    </button>
+                </div>
+            </div>
+
+            <div class="settings-section">
+                <h3>Preferencias</h3>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="sound-toggle">
+                    <span>Sonidos de notificación</span>
+                </label>
+                <label class="checkbox-label">
+                    <input type="checkbox" id="install-app-btn">
+                    <span>Instalar como app</span>
+                </label>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Perfil -->
+    <div id="profile-modal" class="modal">
+        <div class="modal-content profile-modal">
+            <span class="close">&times;</span>
+            <div id="profile-content">
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal de Premium -->
+    <div id="premium-modal" class="modal">
+        <div class="modal-content premium-modal">
+            <span class="close">&times;</span>
+            <h2>✨ Actualiza a Premium</h2>
+            <p class="premium-subtitle">Desbloquea todas las funciones y genera imágenes ilimitadas</p>
+            
+            <div class="premium-status" id="premium-status">
+            </div>
+
+            <div class="pricing-cards">
+                <!-- Plan Gratis -->
+                <div class="pricing-card free">
+                    <div class="card-header">
+                        <h3>Plan Gratis</h3>
+                        <p class="price">$0<span>/mes</span></p>
+                    </div>
+                    <ul class="features">
+                        <li>✓ Chat básico</li>
+                        <li>✓ 5 imágenes/día</li>
+                        <li>✓ Historial limitado</li>
+                        <li>✗ Imágenes HD</li>
+                        <li>✗ Generación multiple</li>
+                    </ul>
+                    <button class="btn-plan current" disabled>Plan actual</button>
+                </div>
+
+                <!-- Plan Trial -->
+                <div class="pricing-card trial">
+                    <div class="badge">15 DÍAS GRATIS</div>
+                    <div class="card-header">
+                        <h3>Prueba Premium</h3>
+                        <p class="price">Gratis<span>/15 días</span></p>
+                    </div>
+                    <ul class="features">
+                        <li>✓ Chat ilimitado</li>
+                        <li>✓ Imágenes ilimitadas</li>
+                        <li>✓ Calidad HD</li>
+                        <li>✓ Generación de 4 imágenes</li>
+                        <li>✓ Acceso prioritario</li>
+                    </ul>
+                    <button class="btn-plan trial-btn" id="start-trial-btn">Comenzar prueba gratis</button>
+                </div>
+
+                <!-- Plan Premium 15 días -->
+                <div class="pricing-card premium">
+                    <div class="badge">MÁS POPULAR</div>
+                    <div class="card-header">
+                        <h3>Premium 15 días</h3>
+                        <p class="price">$69<span>/15 días</span></p>
+                    </div>
+                    <ul class="features">
+                        <li>✓ Chat ilimitado</li>
+                        <li>✓ Imágenes ilimitadas</li>
+                        <li>✓ Calidad HD</li>
+                        <li>✓ Generación de 4 imágenes</li>
+                        <li>✓ Soporte prioritario</li>
+                    </ul>
+                    <button class="btn-plan premium-btn" id="buy-15-btn">$69 por 15 días</button>
+                </div>
+
+                <!-- Plan Premium Mensual -->
+                <div class="pricing-card premium-monthly">
+                    <div class="badge">MEJOR VALOR</div>
+                    <div class="card-header">
+                        <h3>Premium Mensual</h3>
+                        <p class="price">$159<span>/mes</span></p>
+                    </div>
+                    <ul class="features">
+                        <li>✓ Chat ilimitado</li>
+                        <li>✓ Imágenes ilimitadas</li>
+                        <li>✓ Calidad HD</li>
+                        <li>✓ Generación de 4 imágenes</li>
+                        <li>✓ Soporte 24/7</li>
+                    </ul>
+                    <button class="btn-plan premium-monthly-btn" id="buy-month-btn">$159 por mes</button>
+                </div>
+            </div>
+
+            <p class="payment-note">💳 Los pagos se procesan de forma segura. Puedes cancelar en cualquier momento.</p>
+        </div>
+    </div>
+
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-app.js"></script>
+    <script src="https://www.gstatic.com/firebasejs/10.0.0/firebase-auth.js"></script>
+    <script src="script.js"></script>
+    
+    <!-- Registrar Service Worker -->
+    <script>
+        if ('serviceWorker' in navigator) {
+            navigator.serviceWorker.register('service-worker.js').then(registration => {
+                console.log('✅ Service Worker registrado');
+            }).catch(error => {
+                console.log('⚠️ Error al registrar Service Worker:', error);
+            });
+        }
+    </script>
+</body>
+</html>

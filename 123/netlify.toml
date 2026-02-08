@@ -1,0 +1,43 @@
+/* Redirigir todas las rutas a index.html para SPA */
+[[redirects]]
+  from = "/*"
+  to = "/index.html"
+  status = 200
+
+/* Headers */
+[[headers]]
+  for = "/*"
+  [headers.values]
+    X-Content-Type-Options = "nosniff"
+    X-Frame-Options = "DENY"
+    X-XSS-Protection = "1; mode=block"
+    Referrer-Policy = "strict-origin-when-cross-origin"
+
+/* Caché para assets estáticos */
+[[headers]]
+  for = "/img/*"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000, immutable"
+
+[[headers]]
+  for = "*.js"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
+[[headers]]
+  for = "*.css"
+  [headers.values]
+    Cache-Control = "public, max-age=31536000"
+
+/* Build settings */
+[build]
+  command = "echo 'Build complete'"
+  publish = "./"
+  functions = "functions"
+
+/* Context específico */
+[context.production]
+  command = "echo 'Production build'"
+
+[context.deploy-preview]
+  command = "echo 'Deploy preview'"
